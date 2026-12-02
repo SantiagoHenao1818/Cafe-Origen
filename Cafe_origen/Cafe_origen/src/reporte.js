@@ -1,4 +1,4 @@
-const ventas = require("../src/Datos.js");
+const ventas = require("./Datos.js");
 const {
   totalVendido,
   unidadesVendidas,
@@ -9,7 +9,6 @@ const {
   topProductosPorValor,
   ventasDelDia,
 } = require("./analitica.js");
-
 const formatoCOP = (valor) => `$${Number(valor || 0).toLocaleString("es-CO")}`;
 
 

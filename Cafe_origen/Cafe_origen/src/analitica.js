@@ -1,5 +1,3 @@
-
-
 function valorVenta(venta) {
   return venta.cantidad * venta.precio;
 }
@@ -47,6 +45,27 @@ function ventaMayor(ventas) {
   return mejorVenta;
 }
 
+function clientesRecurrentes(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) {
+    return [];
+  }
+
+  const recurrentes = [];
+
+  for (let i = 0; i < ventas.length; i++) {
+    for (let j = i + 1; j < ventas.length; j++) {
+      if (
+        ventas[i].cliente === ventas[j].cliente &&
+        !recurrentes.includes(ventas[i].cliente)
+      ) {
+        recurrentes.push(ventas[i].cliente);
+      }
+    }
+  }
+
+  return recurrentes;
+}
+
 function ticketPromedio(ventas) {
   if (!ventas || ventas.length === 0) {
     return 0;
@@ -58,7 +77,7 @@ function ticketPromedio(ventas) {
   for (const venta of ventas) {
     if (venta.cantidad > 0) {
       totalDinero += valorVenta(venta);
-      ventasValidas += 1; 
+      ventasValidas += 1;
     }
   }
 
@@ -87,9 +106,39 @@ function ventasPorCiudad(ventas, ciudad) {
   return totalCiudad;
 }
 
+function totalCiudadCadena(ventas, ciudad) {
+  if (!ventas || ventas.length === 0 || !ciudad) {
+    return 0;
+  }
 
+  const ciudadBuscada = ciudad.trim().toLowerCase();
 
+  return ventas
+    .map((venta) => ({
+      ...venta,
+      ciudadNorm: venta.ciudad.trim().toLowerCase(),
+    }))
+    .filter((venta) => venta.ciudadNorm === ciudadBuscada)
+    .map((venta) => valorVenta(venta))
+    .reduce((acc, monto) => acc + monto, 0);
+}
 
+function totalCiudadUnaPasada(ventas, ciudad) {
+  if (!ventas || ventas.length === 0 || !ciudad) {
+    return 0;
+  }
+
+  const ciudadBuscada = ciudad.trim().toLowerCase();
+  let total = 0;
+
+  for (const venta of ventas) {
+    if (venta.ciudad.trim().toLowerCase() === ciudadBuscada) {
+      total += valorVenta(venta);
+    }
+  }
+
+  return total;
+}
 
 function totalVendidoM(ventas) {
   if (!ventas || ventas.length === 0) {
@@ -101,7 +150,7 @@ function totalVendidoM(ventas) {
 
 function unidadesVendidasM(ventas) {
   if (!ventas || ventas.length === 0) {
-    return 0;   
+    return 0;
   }
 
   return ventas.reduce((acc, venta) => acc + venta.cantidad, 0);
@@ -119,10 +168,11 @@ function ventasPorCiudadM(ventas, ciudad) {
     .reduce((acc, venta) => acc + valorVenta(venta), 0);
 }
 
-
-
-
 function normalizarNombreCiudad(ciudad) {
+  if (!ciudad) {
+    return "";
+  }
+
   const limpia = ciudad.trim().toLowerCase();
   const mapaNombres = {
     "medellín": "Medellín",
@@ -187,10 +237,6 @@ function topProductosPorValor(ventas, k = 3) {
     .slice(0, k);
 }
 
-
-
-
-
 function ventasDelDia(ventas, fecha) {
   if (!ventas || ventas.length === 0 || !fecha) {
     return [];
@@ -205,8 +251,11 @@ module.exports = {
   totalVendido,
   unidadesVendidas,
   ventaMayor,
+  clientesRecurrentes,
   ticketPromedio,
   ventasPorCiudad,
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
   totalVendidoM,
   unidadesVendidasM,
   ventasPorCiudadM,

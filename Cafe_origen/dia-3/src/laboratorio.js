@@ -36,6 +36,26 @@ function casiOrdenado(n = 2000, cambios = 10) {
     return copia;
 }
 
+function estaOrdenado(arreglo, comparar = porAnio) {
+    for (let i = 0; i < arreglo.length - 1; i++) {
+        if (comparar(arreglo[i], arreglo[i + 1]) > 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function medirSortNativo(datos, comparar = porAnio) {
+    const copia = [...datos];
+    const inicio = performance.now();
+    copia.sort(comparar);
+    const fin = performance.now();
+    return {
+        ordenado: copia,
+        tiempoMs: Number((fin - inicio).toFixed(3)),
+    };
+}
+
 const aleatorio = generarLibros(2000);
 const ordenado = [...aleatorio].sort(porAnio);
 const invertido = [...ordenado].reverse();
@@ -104,3 +124,47 @@ console.table(insertionSort(catalogo, invertir(porAnio)).ordenado);
 
 console.log("=== 4. Rendimiento 2.000 libros ===");
 console.table(resultados);
+
+console.log("=== 5. Laboratorio multi-tamaño (500, 1000, 2000, 4000) con sort y verificación ===");
+const tamanios = [500, 1000, 2000, 4000];
+const tablaMulti = [];
+
+for (const n of tamanios) {
+    const baseAleatoria = generarLibros(n);
+    const baseOrdenada = [...baseAleatoria].sort(porAnio);
+    const baseInvertida = [...baseOrdenada].reverse();
+    const baseCasiOrd = casiOrdenado(n, Math.max(5, Math.floor(n * 0.01)));
+
+    const lotes = [
+        { nombre: "Aleatorio", datos: baseAleatoria },
+        { nombre: "Ordenado", datos: baseOrdenada },
+        { nombre: "Invertido", datos: baseInvertida },
+        { nombre: "Casi ordenado", datos: baseCasiOrd },
+    ];
+
+    for (const lote of lotes) {
+        const refSort = medirSortNativo(lote.datos, porAnio);
+        const sortValido = estaOrdenado(refSort.ordenado, porAnio);
+
+        for (const alg of algoritmos) {
+            const inicio = performance.now();
+            const res = alg.fn(lote.datos, porAnio);
+            const fin = performance.now();
+
+            const algValido = estaOrdenado(res.ordenado, porAnio);
+
+            tablaMulti.push({
+                N: n,
+                Estado: lote.nombre,
+                Algoritmo: alg.nombre,
+                Comparaciones: res.comparaciones,
+                Intercambios: res.intercambios,
+                TiempoMs: Number((fin - inicio).toFixed(3)),
+                SortRefMs: refSort.tiempoMs,
+                Verificacion: sortValido && algValido ? "OK" : "FALLA",
+            });
+        }
+    }
+}
+
+console.table(tablaMulti);

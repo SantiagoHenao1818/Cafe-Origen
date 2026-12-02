@@ -86,3 +86,19 @@ Un algoritmo de ordenamiento es **estable** cuando, si dos elementos tienen la m
 
 ### Ejemplo en la red de bibliotecas
 Imagina que el catálogo ya está ordenado por **fecha de ingreso** (los libros más antiguos primero) y el bibliotecario lo ordena por **año de publicación** para montar una vitrina histórica. Si el algoritmo es estable, los libros del mismo año conservan el orden en que llegaron a la biblioteca; si es inestable, los libros de un mismo año pueden cambiar su orden relativo de llegada.
+
+# Catálogo Libro Abierto v0.2
+
+Módulo de ordenamiento y laboratorio de rendimiento para el catálogo de la red de bibliotecas.
+
+## Algoritmos y utilidades (`src/ordenamiento.js`)
+- `bubbleSort(arreglo, comparar)` y `bubbleSortOptimizado(arreglo, comparar)` (sin mutar el arreglo original, con contadores de comparaciones e intercambios).
+- `selectionSort(arreglo, comparar)` e `insertionSort(arreglo, comparar)`.
+- Comparadores: `porAnio`, `porAutor`, `porTitulo`, `porAutorYTitulo` (con `localeCompare` y `{ sensitivity: "base" }`) y `porPrestamosDesc`.
+- Función de orden superior: `invertir(comparar)`.
+
+## Cómo ejecutar el laboratorio
+Desde la carpeta del día (`dia-3`):
+
+```bash
+node src/laboratorio.js

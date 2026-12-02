@@ -2,6 +2,37 @@ function porAnio(a, b) {
     return a.anio - b.anio;
 }
 
+function porAutor(a, b) {
+    return a.autor.localeCompare(b.autor, undefined, {
+        sensitivity: "base",
+    });
+}
+
+function porTitulo(a, b) {
+    return a.titulo.localeCompare(b.titulo, undefined, {
+        sensitivity: "base",
+    });
+}
+
+function porAutorYTitulo(a, b) {
+    const cmpAutor = porAutor(a, b);
+    if (cmpAutor !== 0) {
+        return cmpAutor;
+    }
+    return porTitulo(a, b);
+}
+
+function porPrestamosDesc(a, b) {
+    return b.prestamos - a.prestamos;
+}
+
+function invertir(comparar) {
+    return function (a, b) {
+        const resultado = comparar(a, b);
+        return resultado === 0 ? 0 : -resultado;
+    };
+}
+
 function bubbleSort(arreglo, comparar = porAnio) {
     const copia = [...arreglo];
     let comparaciones = 0;
@@ -117,6 +148,11 @@ function insertionSort(arreglo, comparar = porAnio) {
 
 module.exports = {
     porAnio,
+    porAutor,
+    porTitulo,
+    porAutorYTitulo,
+    porPrestamosDesc,
+    invertir,
     bubbleSort,
     bubbleSortOptimizado,
     selectionSort,

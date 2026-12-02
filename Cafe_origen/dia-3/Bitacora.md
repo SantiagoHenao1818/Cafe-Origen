@@ -72,3 +72,17 @@ Al probar con `1.000` libros en tres estados (aleatorio, ya ordenado e invertido
 - **¿Cuál aprovecha mejor los datos casi ordenados?** `Insertion Sort` (y también `BubbleOpt` con salida temprana), ya que al estar casi ordenados los elementos requieren muy pocos desplazamientos/intercambios y terminan rápido (`0.014 ms` y `0.016 ms` en Ordenado con `1999` comparaciones; en Casi ordenado `BubbleOpt` baja a `47700` comparaciones y `0.079 ms`).
 - **¿Cuál hace siempre la misma cantidad de comparaciones sin importar los datos?** `Selection Sort`, que realiza `1999000` comparaciones ($\frac{2000 \times 1999}{2}$) en todos los estados.
 - **¿Por qué los tres son $O(n^2)$ en el peor caso aunque sus mediciones sean muy diferentes?** Porque en el peor caso (como un arreglo invertido) los tres dependen de estructuras de bucles anidados cuyo trabajo crece de forma cuadrática con `n`. Las diferencias en comparaciones, intercambios o milisegundos reflejan cómo cada algoritmo maneja los movimientos o corta pasadas, pero la tasa de crecimiento en el peor escenario sigue siendo proporcional a $n^2$.
+
+## Estabilidad de algoritmos de ordenamiento y comparadores compuestos
+
+### Experimento del bibliotecario (ordenar por título y luego por autor)
+- Con `porAutorYTitulo`, todos los algoritmos colocan primero a **Laura Restrepo** con sus tres títulos en orden alfabético (`Delirio`, `Dulce compañía`, `La novia oscura`) y luego a **Mario Mendoza** (`Buda Blues`, `Cobro de sangre`).
+- Al ordenar primero por título y luego solo por autor:
+  - **Estables:** `bubbleSort` e `insertionSort` conservan el orden por título dentro de cada autor porque no reordenan elementos equivalentes (`comparar(a, b) === 0`).
+  - **Inestable:** `selectionSort` no garantiza conservar el orden relativo entre elementos equivalentes al realizar intercambios no adyacentes cuando mueve el mínimo encontrado a su posición.
+
+### Definición de estabilidad
+Un algoritmo de ordenamiento es **estable** cuando, si dos elementos tienen la misma clave de ordenamiento (son equivalentes según el comparador), mantienen entre sí el mismo orden relativo que tenían antes de ordenar.
+
+### Ejemplo en la red de bibliotecas
+Imagina que el catálogo ya está ordenado por **fecha de ingreso** (los libros más antiguos primero) y el bibliotecario lo ordena por **año de publicación** para montar una vitrina histórica. Si el algoritmo es estable, los libros del mismo año conservan el orden en que llegaron a la biblioteca; si es inestable, los libros de un mismo año pueden cambiar su orden relativo de llegada.

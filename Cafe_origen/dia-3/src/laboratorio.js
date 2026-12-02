@@ -1,5 +1,10 @@
 const {
     porAnio,
+    porAutor,
+    porTitulo,
+    porAutorYTitulo,
+    porPrestamosDesc,
+    invertir,
     bubbleSortOptimizado,
     selectionSort,
     insertionSort,
@@ -67,4 +72,35 @@ for (const est of estados) {
     }
 }
 
+const catalogo = [
+    { autor: "Laura Restrepo", titulo: "Delirio", anio: 2004, prestamos: 38 },
+    { autor: "Mario Mendoza", titulo: "Cobro de sangre", anio: 2004, prestamos: 52 },
+    { autor: "Laura Restrepo", titulo: "Dulce compañía", anio: 1995, prestamos: 45 },
+    { autor: "Mario Mendoza", titulo: "Buda Blues", anio: 2009, prestamos: 29 },
+    { autor: "Laura Restrepo", titulo: "La novia oscura", anio: 1999, prestamos: 61 },
+];
+
+console.log("=== 1. Comparador compuesto (porAutorYTitulo) ===");
+console.table(bubbleSortOptimizado(catalogo, porAutorYTitulo).ordenado);
+console.table(selectionSort(catalogo, porAutorYTitulo).ordenado);
+console.table(insertionSort(catalogo, porAutorYTitulo).ordenado);
+
+console.log("=== 2. Método del bibliotecario (1° porTitulo, 2° porAutor) ===");
+const paso1Bubble = bubbleSortOptimizado(catalogo, porTitulo).ordenado;
+console.log("BubbleOpt (estable):");
+console.table(bubbleSortOptimizado(paso1Bubble, porAutor).ordenado);
+
+const paso1Insertion = insertionSort(catalogo, porTitulo).ordenado;
+console.log("Insertion (estable):");
+console.table(insertionSort(paso1Insertion, porAutor).ordenado);
+
+const paso1Selection = selectionSort(catalogo, porTitulo).ordenado;
+console.log("Selection (inestable):");
+console.table(selectionSort(paso1Selection, porAutor).ordenado);
+
+console.log("=== 3. Préstamos desc y invertir(porAnio) ===");
+console.table(insertionSort(catalogo, porPrestamosDesc).ordenado);
+console.table(insertionSort(catalogo, invertir(porAnio)).ordenado);
+
+console.log("=== 4. Rendimiento 2.000 libros ===");
 console.table(resultados);

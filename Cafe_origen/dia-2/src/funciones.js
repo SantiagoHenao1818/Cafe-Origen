@@ -8,7 +8,6 @@ function validarVentana(dias, k) {
   );
 }
 
-// 1. Fuerza bruta: suma cada bloque de k días desde cero -> O(n * k)
 function mejorSemanaBruta(dias, k = 7) {
   if (!validarVentana(dias, k)) {
     return null;
@@ -30,8 +29,6 @@ function mejorSemanaBruta(dias, k = 7) {
 
   return { total: mejorTotal, diaInicio };
 }
-
-// 2. Ventana deslizante: suma el día que entra y resta el que sale -> O(n)
 function mejorSemana(dias, k = 7) {
   if (!validarVentana(dias, k)) {
     return null;
@@ -56,7 +53,7 @@ function mejorSemana(dias, k = 7) {
   return { total: mejorTotal, diaInicio };
 }
 
-// 5. Dos punteros sobre precios ordenados de menor a mayor -> O(n log n) por el sort
+
 function parMasCercano(precios, presupuesto) {
   if (!Array.isArray(precios) || precios.length < 2 || typeof presupuesto !== "number") {
     return null;

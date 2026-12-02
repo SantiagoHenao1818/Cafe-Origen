@@ -64,3 +64,45 @@ Para que alguna fuera $O(n^2)$ tendría que haber ciclos anidados sobre las vent
 2. **Índice `1` (`"El amor en los tiempos del cólera"`):** no coincide $\rightarrow$ `comparaciones = 2`.
 3. **Índice `2` (`"La hojarasca"`):** no coincide $\rightarrow$ `comparaciones = 3`.
 4. **Índice `3` (`"Delirio"`):** coincide y retorna el libro con retorno temprano $\rightarrow$ `comparaciones = 4`.
+
+## Catálogo Libro Abierto v0.1
+
+### Modelo de datos y preparación
+
+Cada registro tiene `id`, `titulo`, `autor`, `isbn` y `sede`. `src/catalogo.js` genera 10.000 registros base y, para el caso de prueba, agrega tres registros adicionales que comparten el ISBN, título y autor de un libro existente, pero se encuentran en distintas sedes. Se conserva el catálogo original para las búsquedas textuales y se crea una copia independiente ordenada por ISBN para las búsquedas binarias. Los ISBN iguales quedan contiguos.
+
+### Trazas y comparaciones
+
+Al ejecutar `node src/catalogo.js`, cada consulta imprime algoritmo, resultado y comparaciones. Las consultas de título, autor y palabra usan búsqueda lineal porque el catálogo original no está ordenado por esos campos. Autor y palabra continúan hasta el final para devolver todas las coincidencias.
+
+Las búsquedas binarias iterativa y recursiva cuentan cada posición media inspeccionada. La búsqueda de primera ocurrencia conserva el índice cuando encuentra el ISBN y continúa hacia la mitad izquierda. Tras hallar esa posición, el recorrido inspecciona las posiciones contiguas hacia la derecha y reúne las copias; ese recorrido también se incluye en el contador. La consulta de ISBN inexistente permite observar el caso sin coincidencia.
+
+### Tabla de comparaciones de ejemplo
+
+Los siguientes valores se obtuvieron ejecutando el reporte con `n = 10.003` registros y tres copias extra del ISBN `9781000005000`:
+
+| Consulta | Algoritmo | Comparaciones observadas |
+| :--- | :--- | :--- |
+| Título exacto (`El principito`) | Lineal | `4` |
+| Autor (`Gabriel García Márquez`) | Lineal, devuelve todas | `10.003` |
+| Palabra (`café`) | Lineal, devuelve todas | `10.003` |
+| ISBN presente | Binaria iterativa | `1` |
+| ISBN presente | Binaria recursiva | `1` |
+| ISBN repetido | Primera posición + recorrido de cuatro copias | `19` (`14` binarias + `5` en el recorrido) |
+| ISBN ausente | Binaria iterativa | `14` |
+
+Traza de primera ocurrencia: índices medios inspeccionados `5001 → 2500 → 3750 → 4375 → 4688 → 4844 → 4922 → 4961 → 4981 → 4991 → 4996 → 4998 → 4999 → 5000`. La función devuelve el índice `5000`; el recorrido posterior encuentra allí cuatro registros consecutivos.
+
+Las mediciones son específicas del catálogo determinista de ejemplo. En general, las búsquedas lineales son `O(n)`, las binarias son `O(log n)` y la enumeración de duplicados es `O(log n + k)`.
+
+### Tabla de decisión
+
+| Tipo de consulta | ¿Datos ordenados por ese campo? | Algoritmo elegido | Complejidad |
+| :--- | :---: | :--- | :---: |
+| Título exacto | No | Búsqueda lineal | `O(n)` |
+| Autor exacto (todas las coincidencias) | No | Búsqueda lineal completa | `O(n)` |
+| Palabra parcial del título | No | Búsqueda lineal completa | `O(n)` |
+| ISBN, una copia | Sí, en la copia ordenada | Búsqueda binaria iterativa o recursiva | `O(log n)` |
+| ISBN, primera copia y todas las copias consecutivas | Sí, en la copia ordenada | Binaria de primera ocurrencia y recorrido a la derecha | `O(log n + k)` |
+
+La elección binaria se basa en el orden por ISBN, no en que los valores sean únicos. Al buscar duplicados, una búsqueda binaria convencional puede detenerse en cualquier coincidencia; el límite izquierdo encuentra la primera y permite enumerarlas en el grupo consecutivo.

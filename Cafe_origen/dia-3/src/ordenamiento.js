@@ -55,49 +55,70 @@ function bubbleSortOptimizado(arreglo, comparar = porAnio) {
     };
 }
 
-const { porAnio, bubbleSort, bubbleSortOptimizado } = require("./ordenamiento");
+function selectionSort(arreglo, comparar = porAnio) {
+    const copia = [...arreglo];
+    let comparaciones = 0;
+    let intercambios = 0;
 
-function generarLibros(n = 1000) {
-    const libros = [];
-    for (let i = 0; i < n; i++) {
-        // Años aleatorios entre 1900 y 2026
-        const anio = Math.floor(Math.random() * (2026 - 1900 + 1)) + 1900;
-        libros.push({ id: i + 1, anio });
+    for (let i = 0; i < copia.length - 1; i++) {
+        let indiceMinimo = i;
+
+        for (let j = i + 1; j < copia.length; j++) {
+            comparaciones += 1;
+
+            if (comparar(copia[j], copia[indiceMinimo]) < 0) {
+                indiceMinimo = j;
+            }
+        }
+
+        if (indiceMinimo !== i) {
+            [copia[i], copia[indiceMinimo]] = [copia[indiceMinimo], copia[i]];
+            intercambios += 1;
+        }
     }
-    return libros;
+
+    return {
+        ordenado: copia,
+        comparaciones,
+        intercambios,
+    };
 }
 
-const aleatorio = generarLibros(1000);
-const ordenado = [...aleatorio].sort(porAnio);
-const invertido = [...ordenado].reverse();
+function insertionSort(arreglo, comparar = porAnio) {
+    const copia = [...arreglo];
+    let comparaciones = 0;
+    let intercambios = 0;
 
-const escenarios = [
-    { estado: "Aleatorio", datos: aleatorio },
-    { estado: "Ya ordenado", datos: ordenado },
-    { estado: "Invertido", datos: invertido },
-];
+    for (let i = 1; i < copia.length; i++) {
+        const actual = copia[i];
+        let j = i - 1;
 
-const tabla = [];
+        while (j >= 0) {
+            comparaciones += 1;
 
-for (const esc of escenarios) {
-    const resOrig = bubbleSort(esc.datos, porAnio);
-    const resOpt = bubbleSortOptimizado(esc.datos, porAnio);
+            if (comparar(copia[j], actual) > 0) {
+                copia[j + 1] = copia[j];
+                intercambios += 1;
+                j -= 1;
+            } else {
+                break;
+            }
+        }
 
-    tabla.push({
-        Estado: esc.estado,
-        "Orig Comp": resOrig.comparaciones,
-        "Orig Interc": resOrig.intercambios,
-        "Opt Comp": resOpt.comparaciones,
-        "Opt Interc": resOpt.intercambios,
-    });
+        copia[j + 1] = actual;
+    }
+
+    return {
+        ordenado: copia,
+        comparaciones,
+        intercambios,
+    };
 }
-
-console.table(tabla);
-
-
 
 module.exports = {
     porAnio,
     bubbleSort,
     bubbleSortOptimizado,
+    selectionSort,
+    insertionSort,
 };

@@ -46,18 +46,33 @@ node clientesRecurrentes.js
 
 
 Cafe_origen/
-├── src/
-│   ├── Datos.js
-│   ├── analitica.js
-│   ├── explorar.js
-│   ├── verificar.js
-│   ├── reporte.js
-│   └── minireto2/
-│       ├── generador.js
-│       ├── funciones.js
-│       ├── medir.js
-│       └── clientesRecurrentes.js
-├── bitacora-dia1.md
-├── Bitacora.md
-├── RENDIMIENTO.md
-└── README.md
+├── Cafe_origen/
+│   ├── src/
+│   │   ├── Datos.js
+│   │   ├── analitica.js
+│   │   ├── explorar.js
+│   │   ├── verificar.js
+│   │   └── reporte.js
+│   ├── bitacora-dia1.md
+│   └── README.md
+├── dia-2/
+│   ├── src/
+│   │   ├── Busqueda.js
+│   │   ├── Bitacora.md
+│   │   ├── catalogo.js
+│   │   ├── funciones.js
+│   │   ├── generador.js
+│   │   ├── medir.js
+│   │   ├── probarBusqueda.js
+│   │   └── minireto2/
+│   │       ├── clientesRecurrentes.js
+│   │       ├── medirRecurrentes.js
+│   │       └── rendimiento.md
+│   ├── README.md
+│   └── RENDIMIENTO.md
+└── dia-3/
+    ├── Bitacora.md
+    └── src/
+        ├── laboratorio.js
+        └── ordenamiento.js
+```

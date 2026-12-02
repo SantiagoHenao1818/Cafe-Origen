@@ -150,4 +150,7 @@ Resultado manual para Medellín: `356000`, coincidente con `ventasPorCiudad(vent
 - **Prueba realizada:** ejecutar `node src/reporte.js` evaluando `"2026-09-10"`.
 - **Causa:** no validar `ventasValidas === 0` antes de realizar la división.
 - **Corrección:** retornar `0` explícitamente cuando `ventas.length === 0` o `ventasValidas === 0`.
+
 ```
+
+

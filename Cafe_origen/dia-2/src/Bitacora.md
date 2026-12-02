@@ -40,3 +40,27 @@ Lo que predije antes de correr las pruebas coincidió con los números que me di
 
 ### ¿Por qué ninguna es $O(n^2)$?
 Para que alguna fuera $O(n^2)$ tendría que haber ciclos anidados sobre las ventas (por ejemplo, comparar cada venta contra todas las demás dentro de otro ciclo). Aquí todas las funciones que recorren datos hacen un solo recorrido por el arreglo, así que su crecimiento es lineal y no cuadrático.
+
+## Búsqueda lineal en catálogo (`buscarPorTitulo`, `buscarPorAutor`, `buscarPorPalabra`)
+
+### Tabla de comparaciones (`buscarPorTitulo`)
+| Tamaño (`n`) | Primer libro | Libro del medio | Último libro | No existe |
+| :---: | :---: | :---: | :---: | :---: |
+| **100** | `1` | `51` | `100` | `100` |
+| **1.000** | `1` | `501` | `1.000` | `1.000` |
+| **10.000** | `1` | `5.001` | `10.000` | `10.000` |
+
+### Mejor caso, caso promedio y peor caso
+- **Mejor caso — $O(1)$:** se da cuando el libro está en la primera posición (`índice 0`) y la función hace retorno temprano en `1` sola comparación sin importar qué tan grande sea `n`.
+- **Caso promedio — $O(n)$ (aprox. $n/2$ comparaciones):** si el libro existe en el catálogo, en promedio se recorre cerca de la mitad de los elementos (`51` en `100`, `501` en `1.000`, `5.001` en `10.000`).
+- **Peor caso — $O(n)$:** ocurre cuando el libro está en el último lugar o no existe (`100`, `1.000` y `10.000` comparaciones respectivamente), obligando a revisar todo el arreglo.
+
+### Por qué `buscarPorAutor` recorre todo el catálogo y cuándo la búsqueda lineal es la única opción
+- **`buscarPorAutor`:** un autor puede tener varios libros dispersos en distintas posiciones del arreglo y no están agrupados por autor. Si se detuviera en el primero, perdería los demás; por eso siempre revisa todos los elementos.
+- **Cuándo la búsqueda lineal es la única opción posible:** cuando el arreglo no está ordenado por el criterio consultado, cuando se buscan múltiples coincidencias o coincidencias parciales de texto (`buscarPorPalabra`), o cuando no hay índices/estructuras ordenadas disponibles.
+
+### Traza de `"Delirio"` en la muestra de 8 libros (`4` comparaciones)
+1. **Índice `0` (`"Cien años de soledad"`):** no coincide $\rightarrow$ `comparaciones = 1`.
+2. **Índice `1` (`"El amor en los tiempos del cólera"`):** no coincide $\rightarrow$ `comparaciones = 2`.
+3. **Índice `2` (`"La hojarasca"`):** no coincide $\rightarrow$ `comparaciones = 3`.
+4. **Índice `3` (`"Delirio"`):** coincide y retorna el libro con retorno temprano $\rightarrow$ `comparaciones = 4`.

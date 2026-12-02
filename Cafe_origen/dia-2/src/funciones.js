@@ -1,71 +1,100 @@
-const { generarVentas } = require("./ventas");
-
-function totalVendido(ventas, contador) {
-    let total = 0;
-
-    for (let i = 0; i < ventas.length; i++) {
-        contador.visitas += 1;
-        const venta = ventas[i];
-        total += venta.cantidad * venta.precio;
-    }
-
-    return total;
+function validarVentana(dias, k) {
+  return (
+    Array.isArray(dias) &&
+    dias.length > 0 &&
+    Number.isInteger(k) &&
+    k > 0 &&
+    k <= dias.length
+  );
 }
 
-function ventaMayor(ventas, contador) {
-    if (ventas.length === 0) {
-        return null;
+// 1. Fuerza bruta: suma cada bloque de k días desde cero -> O(n * k)
+function mejorSemanaBruta(dias, k = 7) {
+  if (!validarVentana(dias, k)) {
+    return null;
+  }
+
+  let mejorTotal = -Infinity;
+  let diaInicio = 0;
+
+  for (let i = 0; i <= dias.length - k; i++) {
+    let suma = 0;
+    for (let j = i; j < i + k; j++) {
+      suma += dias[j];
     }
-
-    let mayor = ventas[0];
-    contador.visitas += 1;
-
-    for (let i = 1; i < ventas.length; i++) {
-        contador.visitas += 1;
-        const actual = ventas[i];
-
-        const montoActual = actual.cantidad * actual.precio;
-        const montoMayor = mayor.cantidad * mayor.precio;
-
-        contador.comparaciones += 1;
-        if (montoActual > montoMayor) {
-            mayor = actual;
-        }
+    if (suma > mejorTotal) {
+      mejorTotal = suma;
+      diaInicio = i;
     }
+  }
 
-    return mayor;
+  return { total: mejorTotal, diaInicio };
 }
 
-function totalPorCiudad(ventas, contador) {
-    const totales = {};
+// 2. Ventana deslizante: suma el día que entra y resta el que sale -> O(n)
+function mejorSemana(dias, k = 7) {
+  if (!validarVentana(dias, k)) {
+    return null;
+  }
 
-    for (let i = 0; i < ventas.length; i++) {
-        contador.visitas += 1;
-        const venta = ventas[i];
-        const monto = venta.cantidad * venta.precio;
+  let sumaActual = 0;
+  for (let i = 0; i < k; i++) {
+    sumaActual += dias[i];
+  }
 
-        contador.comparaciones += 1;
-        if (!Object.prototype.hasOwnProperty.call(totales, venta.ciudad)) {
-            totales[venta.ciudad] = 0;
-        }
+  let mejorTotal = sumaActual;
+  let diaInicio = 0;
 
-        totales[venta.ciudad] += monto;
+  for (let i = k; i < dias.length; i++) {
+    sumaActual += dias[i] - dias[i - k];
+    if (sumaActual > mejorTotal) {
+      mejorTotal = sumaActual;
+      diaInicio = i - k + 1;
     }
+  }
 
-    return totales;
+  return { total: mejorTotal, diaInicio };
 }
 
-const ventas = generarVentas(10);
+// 5. Dos punteros sobre precios ordenados de menor a mayor -> O(n log n) por el sort
+function parMasCercano(precios, presupuesto) {
+  if (!Array.isArray(precios) || precios.length < 2 || typeof presupuesto !== "number") {
+    return null;
+  }
 
-const statsTotal = { visitas: 0, comparaciones: 0 };
-const total = totalVendido(ventas, statsTotal);
+  const valores = precios
+    .map((item) => (typeof item === "number" ? item : item?.precio))
+    .filter((valor) => typeof valor === "number" && !Number.isNaN(valor));
 
-const statsMayor = { visitas: 0, comparaciones: 0 };
-const mayor = ventaMayor(ventas, statsMayor);
+  if (valores.length < 2) {
+    return null;
+  }
 
-const statsCiudad = { visitas: 0, comparaciones: 0 };
-const porCiudad = totalPorCiudad(ventas, statsCiudad);
+  const ordenados = [...valores].sort((a, b) => a - b);
+  let izq = 0;
+  let der = ordenados.length - 1;
+  let mejorPar = null;
+  let mejorSuma = -Infinity;
 
-console.log("Total vendido:", total, statsTotal);
-console.log("Venta mayor:", mayor, statsMayor);
-console.log("Total por ciudad:", porCiudad, statsCiudad);
+  while (izq < der) {
+    const suma = ordenados[izq] + ordenados[der];
+
+    if (suma <= presupuesto) {
+      if (suma > mejorSuma) {
+        mejorSuma = suma;
+        mejorPar = [ordenados[izq], ordenados[der]];
+      }
+      izq += 1;
+    } else {
+      der -= 1;
+    }
+  }
+
+  return mejorPar;
+}
+
+module.exports = {
+  mejorSemanaBruta,
+  mejorSemana,
+  parMasCercano,
+};
